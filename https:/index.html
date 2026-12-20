@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muscle Builder</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d0b;color:white;font-family:Arial;padding:18px}
+h1{color:#35e879}
+.card{background:#151e19;padding:16px;border-radius:14px;margin:14px 0;border:1px solid #244b34}
+button{background:#26d66a;color:#07150c;border:0;padding:12px;border-radius:9px;font-weight:bold;margin:5px}
+input{background:#202b24;color:white;padding:12px;border:1px solid #456;border-radius:8px;width:100%;margin:8px 0}
+.exercise{padding:12px;border-bottom:1px solid #304037}
+small{color:#a8b5ac}
+</style>
+</head>
+<body>
+<h1>💪 MUSCLE BUILDER</h1>
+<p>Build muscle. Get stronger. Track progress.</p>
+<div class="card">
+<h3>My Daily Goal</h3>
+<h2>88 KG</h2>
+<small>Muscle building programme</small>
+</div>
+<div class="card">
+<h3>🏋️ 5-Day Workout</h3>
+<div id="days"></div>
+<div id="workout"></div>
+</div>
+<div class="card">
+<h3>🥚 Protein Calculator</h3>
+<input id="weight" type="number" value="88" placeholder="Weight in kg">
+<button onclick="protein()">Calculate protein</button>
+<h2 id="result">123–194 g/day</h2>
+</div>
+<div class="card">
+<h3>⏱ Rest Timer</h3>
+<h1 id="timer">90</h1>
+<button onclick="start()">Start 90 sec</button>
+<button onclick="stop()">Stop</button>
+</div>
+<div class="card">
+<h3>📈 Progress Tracker</h3>
+<input id="newweight" type="number" placeholder="Enter today's weight">
+<button onclick="save()">Save weight</button>
+<div id="history"></div>
+</div>
+<script>
+const plans=[
+["Chest + Triceps",["Bench Press - 3 x 10","Incline Dumbbell Press - 3 x 10","Chest Fly - 3 x 12","Triceps Pushdown - 3 x 12","Overhead Extension - 3 x 12"]],
+["Back + Biceps",["Lat Pulldown - 3 x 10","Seated Cable Row - 3 x 12","One Arm Dumbbell Row - 3 x 10","Barbell Curl - 3 x 10","Hammer Curl - 3 x 12"]],
+["Legs",["Squats - 3 x 10","Leg Press - 3 x 12","Leg Extension - 3 x 12","Leg Curl - 3 x 12","Calf Raises - 3 x 15"]],
+["Shoulders + Abs",["Shoulder Press - 3 x 10","Lateral Raise - 3 x 12","Rear Delt Fly - 3 x 12","Plank - 3 sets","Crunches - 3 x 15"]],
+["Arms + Upper Body",["Close Grip Bench - 3 x 10","Cable Curl - 3 x 12","Triceps Extension - 3 x 12","Dumbbell Curl - 3 x 12","Push-ups - 3 sets"]]
+];
+let current=-1,seconds=90,interval;
+plans.forEach((p,i)=>{
+let b=document.createElement("button");
+b.textContent="Day "+(i+1);
+b.onclick=()=>show(i);
+document.getElementById("days").appendChild(b);
+});
+function show(i){
+current=i;
+document.getElementById("workout").innerHTML="<h3>"+plans[i][0]+"</h3>"+plans[i][1].map(x=>'<div class="exercise"><label><input type="checkbox">'+x+'</label></div>').join("");
+}
+function protein(){
+let w=Number(document.getElementById("weight").value);
+if(w>0)document.getElementById("result").textContent=Math.round(w*1.4)+"–"+Math.round(w*2.2)+" g/day";
+}
+function start(){
+clearInterval(interval);
+interval=setInterval(()=>{
+seconds--;
+document.getElementById("timer").textContent=seconds;
+if(seconds<=0){clearInterval(interval);alert("Rest finished!");seconds=90;}
+},1000);
+}
+function stop(){clearInterval(interval);}
+function save(){
+let w=document.getElementById("newweight").value;
+if(!w)return;
+let a=JSON.parse(localStorage.getItem("weights")||"[]");
+a.push(w);
+localStorage.setItem("weights",JSON.stringify(a));
+history();
+}
+function history(){
+let a=JSON.parse(localStorage.getItem("weights")||"[]");
+document.getElementById("history").innerHTML=a.map((w,i)=>"Day "+(i+1)+": "+w+" kg").join("<br>");
+}
+history();
+show(0);
+</script>
+</body>
+</html>
+
